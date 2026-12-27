@@ -18,11 +18,19 @@
       .replace(/[・･・\s　ー-]/g, '');
   }
 
+  // グループ名（「GitとGitHub」など）の言葉をそのまま検索したら、そのグループの言葉を全部出す
+  function groupHit(card) {
+    var group = card.closest('.word-group');
+    var title = group && group.querySelector('.group-title');
+    if (!title) return false;
+    return title.textContent.split('と').some(function (t) { return normalize(t) === state.q; });
+  }
+
   function apply() {
     var shown = 0;
     cards.forEach(function (card) {
       var ok = true;
-      if (state.q && (card.getAttribute('data-key') || '').indexOf(state.q) === -1) ok = false;
+      if (state.q && (card.getAttribute('data-key') || '').indexOf(state.q) === -1 && !groupHit(card)) ok = false;
       if (state.difficulty && card.getAttribute('data-difficulty') !== state.difficulty) ok = false;
       if (state.genre) {
         var genres = (card.getAttribute('data-genres') || '').split(',');
